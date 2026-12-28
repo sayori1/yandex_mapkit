@@ -9,6 +9,5 @@ public class MainApplication extends Application {
   public void onCreate() {
     super.onCreate();
     MapKitFactory.setLocale("YOUR_LOCALE");
-    MapKitFactory.setApiKey("YOUR_API_KEY");
   }
 }

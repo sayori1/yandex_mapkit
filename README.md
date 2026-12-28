@@ -28,28 +28,20 @@ When using Mapkit refer to these [terms of use](https://yandex.com/dev/mapkit/do
 1. Go to https://developer.tech.yandex.ru/services/
 2. Create a `MapKit Mobile SDK` key
 
-### Setup for iOS
+### Initialization
 
-* Specify your API key and locale in `ios/Runner/AppDelegate.swift`. It should be similar to the following
+Call `YandexMapkit.initialize` once the key is available. It can be fetched from your backend at runtime.
 
-```swift
-import UIKit
-import Flutter
-import YandexMapsMobile
-
-@UIApplicationMain
-@objc class AppDelegate: FlutterAppDelegate {
-  override func application(
-    _ application: UIApplication,
-    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-  ) -> Bool {
-    YMKMapKit.setLocale("YOUR_LOCALE") // Your preferred language. Not required, defaults to system language
-    YMKMapKit.setApiKey("YOUR_API_KEY") // Your generated API key
-    GeneratedPluginRegistrant.register(with: self)
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
-  }
-}
+```dart
+await YandexMapkit.initialize(apiKey: 'YOUR_API_KEY');
 ```
+
+* `YandexMap` stays empty until initialization completes and then shows the map automatically
+* Search, suggest and routing APIs must be called only after initialization
+* MapKit accepts one key per process: later calls return `false` if the key differs from the applied one
+* Locale is optional and is still set natively before initialization with `YMKMapKit.setLocale` / `MapKitFactory.setLocale` (on Android this needs `com.yandex.android:maps.mobile` in your app dependencies)
+
+### Setup for iOS
 
 * Specify your desired variant of native library using environment variable `YANDEX_MAPKIT_VARIANT`  
 
@@ -72,50 +64,6 @@ Add the following line to `android/gradle.properties`
 
 ```groovy
 yandexMapkit.variant=<YOUR_DESIRED_VARIANT>
-```
-
-* Add dependency `implementation 'com.yandex.android:maps.mobile:4.39.1-<YOUR_DESIRED_VARIANT>'` to `android/app/build.gradle`
-
-```groovy
-dependencies {
-    implementation 'com.yandex.android:maps.mobile:4.39.1-<YOUR_DESIRED_VARIANT>'
-}
-```
-
-* Specify your API key and locale in your custom application class.  
-If you don't have one the you can create it like so
-
-`android/app/src/main/.../MainApplication.java`
-
-```java
-import android.app.Application;
-
-import com.yandex.mapkit.MapKitFactory;
-
-public class MainApplication extends Application {
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        MapKitFactory.setLocale("YOUR_LOCALE"); // Your preferred language. Not required, defaults to system language
-        MapKitFactory.setApiKey("YOUR_API_KEY"); // Your generated API key
-    }
-}
-```
-
-`android/app/src/main/.../MainApplication.kt`
-
-```kotlin
-import android.app.Application
-
-import com.yandex.mapkit.MapKitFactory
-
-class MainApplication: Application() {
-  override fun onCreate() {
-    super.onCreate()
-    MapKitFactory.setLocale("YOUR_LOCALE") // Your preferred language. Not required, defaults to system language
-    MapKitFactory.setApiKey("YOUR_API_KEY") // Your generated API key
-  }
-}
 ```
 
 * In your `android/app/src/main/AndroidManifest.xml`

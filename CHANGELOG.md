@@ -1,3 +1,8 @@
+## 4.3.0+1
+
+* Add `YandexMapkit.initialize` to set the API key from Dart
+* **Breaking change** MapKit is no longer started on plugin registration, call `YandexMapkit.initialize` instead of setting the API key natively
+
 ## 4.3.0
 
 * Update and lock YandexMapkit version to 4.39.1 for iOS and Android

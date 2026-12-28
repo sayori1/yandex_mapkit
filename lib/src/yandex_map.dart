@@ -171,6 +171,13 @@ class _YandexMapState extends State<YandexMap> {
   @override
   void didUpdateWidget(YandexMap oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (!YandexMapkit.initialized.value) {
+      _yandexMapOptions = _YandexMapOptions.fromWidget(widget);
+      _mapObjectCollection = _mapObjectCollection.copyWith(mapObjects: widget.mapObjects);
+      return;
+    }
+
     _updateMapOptions();
     _updateMapObjects();
   }
@@ -203,6 +210,13 @@ class _YandexMapState extends State<YandexMap> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: YandexMapkit.initialized,
+      builder: (context, initialized, _) => initialized ? _buildPlatformView() : const SizedBox.expand(),
+    );
+  }
+
+  Widget _buildPlatformView() {
     if (defaultTargetPlatform == TargetPlatform.android) {
       if (AndroidYandexMap.useAndroidViewSurface) {
         return PlatformViewLink(

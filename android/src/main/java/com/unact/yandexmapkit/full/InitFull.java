@@ -24,14 +24,13 @@ public class InitFull extends InitLite {
   @Nullable private MethodChannel pedestrianMethodChannel;
 
   @Override
-  public void onAttachedToEngine(FlutterPlugin.FlutterPluginBinding binding) {
-    super.onAttachedToEngine(binding);
-
+  protected void onInitialized(FlutterPlugin.FlutterPluginBinding binding) {
     setupChannels(binding.getBinaryMessenger(), binding.getApplicationContext());
   }
 
   @Override
   public void onDetachedFromEngine(@NonNull FlutterPlugin.FlutterPluginBinding binding) {
+    super.onDetachedFromEngine(binding);
     teardownChannels();
   }
 
