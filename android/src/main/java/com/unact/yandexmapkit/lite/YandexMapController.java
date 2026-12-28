@@ -25,6 +25,7 @@ import com.yandex.mapkit.layers.GeoObjectTapEvent;
 import com.yandex.mapkit.layers.GeoObjectTapListener;
 import com.yandex.mapkit.layers.ObjectEvent;
 import com.yandex.mapkit.logo.Alignment;
+import com.yandex.mapkit.logo.Padding;
 import com.yandex.mapkit.logo.HorizontalAlignment;
 import com.yandex.mapkit.logo.VerticalAlignment;
 import com.yandex.mapkit.map.CameraPosition;
@@ -220,7 +221,7 @@ public class YandexMapController implements
     Map<String, Object> anchor = (Map<String, Object>) params.get("anchor");
 
     userLocationLayer.setVisible((Boolean) params.get("visible"));
-    userLocationLayer.setHeadingEnabled((Boolean) params.get("headingEnabled"));
+    userLocationLayer.setHeadingModeActive((Boolean) params.get("headingEnabled"));
     userLocationLayer.setAutoZoomEnabled((Boolean) params.get("autoZoomEnabled"));
     userLocationLayer.resetAnchor();
 
@@ -255,7 +256,7 @@ public class YandexMapController implements
         (String) params.get("objectId"),
         (String) params.get("dataSourceName"),
         (String) params.get("layerId"),
-        (Long) params.get("groupId")
+        ((Number) params.get("groupId")).longValue()
       )
     );
   }
@@ -428,18 +429,18 @@ public class YandexMapController implements
     if (focus == null) {
       return mapView.getMapWindow().getMap().cameraPosition(
         UtilsLite.geometryFromJson((Map<String, Object>) params.get("geometry")),
+        null,
         ((Double) params.get("azimuth")).floatValue(),
-        ((Double) params.get("tilt")).floatValue(),
-        null
+        ((Double) params.get("tilt")).floatValue()
       );
     }
 
     if (validFocusRect(focus)) {
       return mapView.getMapWindow().getMap().cameraPosition(
         UtilsLite.geometryFromJson((Map<String, Object>) params.get("geometry")),
+        focus,
         ((Double) params.get("azimuth")).floatValue(),
-        ((Double) params.get("tilt")).floatValue(),
-        focus
+        ((Double) params.get("tilt")).floatValue()
       );
     }
 
@@ -593,6 +594,10 @@ public class YandexMapController implements
       applyAlignLogo((Map<String, Object>) params.get("logoAlignment"));
     }
 
+    if (params.get("logoPadding") != null) {
+      applyLogoPadding((Map<String, Object>) params.get("logoPadding"));
+    }
+
     if (params.containsKey("focusRect")) {
       applyFocusRect((Map<String, Object>) params.get("focusRect"));
     }
@@ -628,6 +633,14 @@ public class YandexMapController implements
       VerticalAlignment.values()[(Integer) params.get("vertical")]
     );
     mapView.getMapWindow().getMap().getLogo().setAlignment(logoPosition);
+  }
+
+  private void applyLogoPadding(Map<String, Object> params) {
+    Padding logoPadding = new Padding(
+      (Integer) params.get("horizontal"),
+      (Integer) params.get("vertical")
+    );
+    mapView.getMapWindow().getMap().getLogo().setPadding(logoPadding);
   }
 
   private void applyFocusRect(Map<String, Object> params) {

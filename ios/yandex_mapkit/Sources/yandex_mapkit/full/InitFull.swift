@@ -4,9 +4,7 @@ import UIKit
 import YandexMapsMobile
 
 public class InitFull: InitLite {
-  public override class func register(with registrar: FlutterPluginRegistrar) {
-    super.register(with: registrar)
-
+  override class func onInitialized(with registrar: FlutterPluginRegistrar) {
     YandexSearch.register(with: registrar)
     YandexSuggest.register(with: registrar)
     YandexDriving.register(with: registrar)

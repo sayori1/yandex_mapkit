@@ -18,6 +18,8 @@ import 'package:yandex_mapkit_example/examples/suggest_page.dart';
 import 'package:yandex_mapkit_example/examples/user_layer_page.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  YandexMapkit.initialize(apiKey: 'YOUR_API_KEY');
   runApp(const MaterialApp(home: MainPage()));
 }
 

@@ -31,7 +31,11 @@ public class YandexMapController:
 
   public required init(id: Int64, frame: CGRect, registrar: FlutterPluginRegistrar, params: [String: Any]) {
     self.pluginRegistrar = registrar
-    self.mapView = FLYMKMapView(frame: frame, vulkanPreferred: YandexMapController.isM1Simulator())
+    self.mapView = FLYMKMapView(
+      frame: frame,
+      vulkanPreferred: YandexMapController.isSimulator(),
+      transparencySupport: false
+    )
     self.methodChannel = FlutterMethodChannel(
       name: "yandex_mapkit/yandex_map_\(id)",
       binaryMessenger: registrar.messenger()
@@ -123,7 +127,7 @@ public class YandexMapController:
 
     let params = call.arguments as! [String: Any]
     userLocationLayer.setVisibleWithOn(params["visible"] as! Bool)
-    userLocationLayer.isHeadingEnabled = params["headingEnabled"] as! Bool
+    userLocationLayer.isHeadingModeActive = params["headingEnabled"] as! Bool
     userLocationLayer.isAutoZoomEnabled = params["autoZoomEnabled"] as! Bool
     userLocationLayer.resetAnchor()
 
@@ -232,15 +236,12 @@ public class YandexMapController:
     return arguments
   }
 
-  private static func isM1Simulator() -> Bool {
-      #if targetEnvironment(simulator)
-      if ProcessInfo().environment["SIMULATOR_MODEL_IDENTIFIER"]?.contains("arm64") == true {
-          return true
-      }
-      return false
-      #else
-      return false
-      #endif
+  private static func isSimulator() -> Bool {
+#if targetEnvironment(simulator)
+    return true
+#else
+    return false
+#endif
   }
 
   private func hasLocationPermission() -> Bool {
@@ -327,18 +328,18 @@ public class YandexMapController:
     if (focus == nil) {
       return mapView.mapWindow.map.cameraPosition(
         with: UtilsLite.geometryFromJson(params["geometry"] as! [String: Any]),
-        azimuth: (params["azimuth"] as! NSNumber).floatValue,
-        tilt: (params["tilt"] as! NSNumber).floatValue,
-        focus: nil
+        focus: nil,
+        azimuth: (params["azimuth"] as! NSNumber),
+        tilt: (params["tilt"] as! NSNumber)
       )
     }
 
     if (validFocusRect(focus!)) {
       return mapView.mapWindow.map.cameraPosition(
         with: UtilsLite.geometryFromJson(params["geometry"] as! [String: Any]),
-        azimuth: (params["azimuth"] as! NSNumber).floatValue,
-        tilt: (params["tilt"] as! NSNumber).floatValue,
-        focus: focus
+        focus: focus,
+        azimuth: (params["azimuth"] as! NSNumber),
+        tilt: (params["tilt"] as! NSNumber)
       )
     }
 
@@ -485,6 +486,10 @@ public class YandexMapController:
       applyAlignLogo(logoAlignment)
     }
 
+    if let logoPadding = params["logoPadding"] as? [String: Any] {
+      applyLogoPadding(logoPadding)
+    }
+
     if params.keys.contains("focusRect") {
       applyFocusRect(params["focusRect"] as? [String: Any])
     }
@@ -516,6 +521,14 @@ public class YandexMapController:
       verticalAlignment: YMKLogoVerticalAlignment(rawValue: (params["vertical"] as! NSNumber).uintValue)!
     )
     mapView.mapWindow.map.logo.setAlignmentWith(logoPosition)
+  }
+
+  private func applyLogoPadding(_ params: [String: Any]) {
+    let logoPadding = YMKLogoPadding(
+      horizontalPadding: (params["horizontal"] as! NSNumber).uintValue,
+      verticalPadding: (params["vertical"] as! NSNumber).uintValue
+    )
+    mapView.mapWindow.map.logo.setPaddingWith(logoPadding)
   }
 
   private func applyFocusRect(_ params: [String: Any]?) {
